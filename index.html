@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skyjo">
+<meta name="theme-color" content="#14213d">
+<title>Pointage Skyjo</title>
+<link rel="apple-touch-icon" id="appleIcon" href="">
+<link rel="icon" id="favIcon" href="">
+<style>
+:root{
+  --bg:#0f1a30;--panel:#17264a;--panel2:#1e3160;--line:#2b417a;
+  --txt:#eef2fb;--mute:#9fb0d6;--acc:#4fc3f7;--good:#43d17a;--bad:#ff6b6b;--warn:#ffc048;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom))}
+header{padding:14px 16px 6px;display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;margin:0;flex:1}
+header .sub{color:var(--mute);font-size:13px}
+main{padding:6px 14px 20px}
+h2{font-size:17px;margin:18px 2px 8px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--panel);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:13px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.big-dot{width:26px;height:26px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.25)}
+button{font:inherit;color:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--panel2);cursor:pointer}
+button:active{opacity:.7}
+button.pri{background:var(--acc);color:#06223a;font-weight:700}
+button.good{background:var(--good);color:#06301a;font-weight:700}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+button.ghost{background:transparent;color:var(--acc);padding:8px 10px}
+button.small{padding:7px 10px;font-size:14px}
+button.block{width:100%;margin-top:8px}
+button:disabled{opacity:.35}
+input[type=text],input[type=number]{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:var(--panel2);border:2px solid transparent}
+.chip.on{border-color:var(--acc);background:#1d3d6b}
+.chip .n{background:var(--acc);color:#06223a;border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.score-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.score-row:last-child{border-bottom:0}
+.rank{width:22px;text-align:center;color:var(--mute);font-weight:700}
+.total{font-size:24px;font-weight:800;min-width:56px;text-align:right}
+.delta{font-size:13px;color:var(--mute);min-width:40px;text-align:right}
+.bar{height:5px;background:var(--bg);border-radius:4px;margin-top:5px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:4px}
+.lead{color:var(--good)}
+.grid-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+td.x2{color:var(--warn);font-weight:700}
+tfoot td{font-weight:800;border-bottom:0}
+.banner{background:linear-gradient(135deg,#1f6f43,#2a9d5c);border-radius:var(--r);padding:16px;margin-bottom:10px;text-align:center}
+.banner .w{font-size:24px;font-weight:800;margin:4px 0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(15,26,48,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;background:transparent;padding:6px 2px;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabbar button.on{color:var(--acc)}
+.tabbar svg{width:24px;height:24px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;z-index:20}
+.sheet{background:var(--panel);width:100%;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.entry{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.entry .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry input{width:78px;text-align:center;font-size:20px;font-weight:700;padding:8px}
+.entry .pm{width:44px;padding:9px 0;font-weight:800}
+.entry .cl{padding:9px 10px;font-size:14px}
+.entry .cl.on{background:var(--warn);color:#3a2600;font-weight:700}
+.entry .prev{width:46px;text-align:right;font-weight:700}
+.entry .prev.x2{color:var(--warn)}
+.err{border-color:var(--bad)!important}
+.stats td:first-child,.stats th:first-child{text-align:left}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sw{position:relative;width:50px;height:30px;flex:none}
+.sw input{display:none}
+.sw span{position:absolute;inset:0;background:var(--line);border-radius:30px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--good)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.game-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+details summary{list-style:none;cursor:pointer}
+details summary::-webkit-details-marker{display:none}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
+</style>
+</head>
+<body>
+<header><h1 id="title">Pointage Skyjo</h1><span class="sub" id="sub"></span></header>
+<main id="main"></main>
+<nav class="tabbar" id="tabbar"></nav>
+<input type="file" id="fileIn" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+const KEY = 'skyjo-pointage-v1';
+const COLORS = ['#ff6b6b','#4fc3f7','#43d17a','#ffc048','#b388ff','#ff9f43','#1de9b6','#f06292','#a1887f','#90a4ae','#d4e157','#7986cb'];
+const DEF_SETTINGS = { limit: 100, double: true };
+
+let S = load();
+let tab = 'game';
+let setupSel = [];          // ids sélectionnés pour la nouvelle partie (dans l'ordre)
+let setupLimit = null;
+let openHist = null;
+
+/* ---------- Stockage ---------- */
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if(d && Array.isArray(d.players)){
+      d.games = d.games || [];
+      d.settings = Object.assign({}, DEF_SETTINGS, d.settings || {});
+      return d;
+    }
+  }catch(e){}
+  return { players: [], games: [], settings: Object.assign({}, DEF_SETTINGS) };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Impossible de sauvegarder sur cet appareil'); }
+}
+
+/* ---------- Utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = id => S.players.find(p => p.id === id) || { id, name: '(supprimé)', color: '#666' };
+const activeGame = () => S.games.find(g => !g.finished);
+const fmtDate = t => new Date(t).toLocaleDateString('fr-CA', { year:'numeric', month:'short', day:'numeric' });
+const fmtDT = t => new Date(t).toLocaleString('fr-CA', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+function nextColor(){
+  const used = S.players.filter(p => !p.archived).map(p => p.color);
+  return COLORS.find(c => !used.includes(c)) || COLORS[S.players.length % COLORS.length];
+}
+function totals(g){
+  const t = {}; g.playerIds.forEach(id => t[id] = 0);
+  g.rounds.forEach(r => g.playerIds.forEach(id => t[id] += (r.scores[id] || 0)));
+  return t;
+}
+function winners(g){
+  const t = totals(g); const min = Math.min(...g.playerIds.map(id => t[id]));
+  return g.playerIds.filter(id => t[id] === min);
+}
+function isOver(g){
+  const t = totals(g); return g.rounds.length > 0 && g.playerIds.some(id => t[id] >= g.limit);
+}
+/* Règle Skyjo : celui qui ferme la manche voit son score doublé
+   s'il n'a pas strictement le plus petit score (et si son score est positif). */
+function computeScores(raw, closer, dbl){
+  const s = Object.assign({}, raw);
+  if(dbl && closer && raw[closer] > 0){
+    const others = Object.keys(raw).filter(id => id !== closer);
+    if(others.some(id => raw[id] <= raw[closer])) s[closer] = raw[closer] * 2;
+  }
+  return s;
+}
+
+/* ---------- Statistiques ---------- */
+function playerStats(id){
+  const fin = S.games.filter(g => g.finished && g.playerIds.includes(id));
+  let wins = 0, sum = 0, best = null, bestRound = null, rounds = 0;
+  fin.forEach(g => {
+    const t = totals(g); sum += t[id];
+    if(best === null || t[id] < best) best = t[id];
+    if(winners(g).includes(id)) wins++;
+    g.rounds.forEach(r => { rounds++; if(bestRound === null || r.raw[id] < bestRound) bestRound = r.raw[id]; });
+  });
+  return { played: fin.length, wins, avg: fin.length ? Math.round(sum / fin.length) : null, best, bestRound, rounds };
+}
+
+/* ---------- Rendu ---------- */
+const ICONS = {
+  game:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="8" height="11" rx="1.5"/><rect x="13" y="9" width="8" height="11" rx="1.5"/></svg>',
+  players:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.6.2 4.4 1.9 5 4.8"/></svg>',
+  hist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
+};
+function renderTabs(){
+  const T = [['game','Partie'],['players','Joueurs'],['hist','Historique'],['set','Réglages']];
+  $('#tabbar').innerHTML = T.map(([k,l]) => `<button class="${tab===k?'on':''}" onclick="go('${k}')">${ICONS[k]}${l}</button>`).join('');
+}
+function go(t){ tab = t; render(); window.scrollTo(0,0); }
+function render(){
+  renderTabs();
+  const titles = { game:'Partie', players:'Joueurs', hist:'Historique', set:'Réglages' };
+  $('#title').textContent = titles[tab];
+  $('#sub').textContent = '';
+  ({ game: renderGame, players: renderPlayers, hist: renderHist, set: renderSet })[tab]();
+}
+
+/* ----- Onglet Partie ----- */
+function renderGame(){
+  const g = activeGame();
+  if(!g) return renderSetup();
+  const t = totals(g);
+  const order = [...g.playerIds].sort((a,b) => t[a] - t[b]);
+  const minT = t[order[0]];
+  const last = g.rounds[g.rounds.length - 1];
+  $('#sub').textContent = `Manche ${g.rounds.length + (isOver(g)?0:1)} · limite ${g.limit}`;
+  let h = '';
+  if(isOver(g)){
+    const w = winners(g);
+    h += `<div class="banner"><div>🏆 Partie terminée</div><div class="w">${w.map(id => esc(P(id).name)).join(' et ')}</div>
+      <div class="mute" style="color:#d9ffe8">avec ${minT} points</div>
+      <button class="good block" onclick="finishGame()">Enregistrer dans l'historique</button>
+      <button class="ghost block" style="color:#fff" onclick="openRound(${g.rounds.length-1})">Corriger la dernière manche</button></div>`;
+  }
+  h += '<div class="card">';
+  order.forEach((id, i) => {
+    const p = P(id); const pct = Math.min(100, Math.max(0, t[id] / g.limit * 100));
+    const d = last ? last.scores[id] : null;
+    h += `<div class="score-row"><div class="rank">${i+1}</div><div class="big-dot" style="background:${p.color}"></div>
+      <div class="grow"><div class="${t[id]===minT?'lead':''}" style="font-weight:700">${esc(p.name)}${t[id]===minT && g.rounds.length?' 👑':''}</div>
+      <div class="bar"><i style="width:${pct}%;background:${pct>=85?'var(--bad)':pct>=60?'var(--warn)':p.color}"></i></div></div>
+      <div class="delta">${d===null?'':(d>0?'+':'')+d}${last && last.closer===id && last.scores[id]!==last.raw[id]?' ×2':''}</div>
+      <div class="total">${t[id]}</div></div>`;
+  });
+  h += '</div>';
+  if(!isOver(g)) h += `<button class="pri block" style="font-size:18px;padding:15px" onclick="openRound()">+ Saisir la manche ${g.rounds.length+1}</button>`;
+  if(g.rounds.length){
+    h += '<h2>Détail des manches</h2><div class="card grid-wrap">' + roundsTable(g, true) + '</div>';
+    h += '<p class="mute" style="text-align:center">Touchez une manche pour la modifier</p>';
+  }
+  h += `<button class="danger block" style="margin-top:20px" onclick="abandonGame()">Abandonner la partie</button>`;
+  $('#main').innerHTML = h;
+}
+function roundsTable(g, editable){
+  const t = totals(g);
+  let h = '<table><thead><tr><th>#</th>' + g.playerIds.map(id => `<th><span class="dot" style="display:inline-block;background:${P(id).color};width:9px;height:9px;margin-right:4px"></span>${esc(P(id).name)}</th>`).join('') + '</tr></thead><tbody>';
+  g.rounds.forEach((r, i) => {
+    h += `<tr ${editable?`onclick="openRound(${i})" style="cursor:pointer"`:''}><td class="mute">${i+1}</td>` +
+      g.playerIds.map(id => {
+        const x2 = r.scores[id] !== r.raw[id];
+        return `<td class="${x2?'x2':''}">${r.scores[id]}${r.closer===id?' 🏁':''}</td>`;
+      }).join('') + '</tr>';
+  });
+  h += '</tbody><tfoot><tr><td>Σ</td>' + g.playerIds.map(id => `<td>${t[id]}</td>`).join('') + '</tr></tfoot></table>';
+  return h;
+}
+function renderSetup(){
+  const act = S.players.filter(p => !p.archived);
+  setupSel = setupSel.filter(id => act.some(p => p.id === id));
+  if(setupLimit === null) setupLimit = S.settings.limit;
+  $('#title').textContent = 'Nouvelle partie';
+  if(!act.length){
+    $('#main').innerHTML = `<div class="empty"><div style="font-size:44px">🃏</div><p>Aucun joueur pour l'instant.</p>
+      <button class="pri" onclick="go('players')">Créer la liste des joueurs</button></div>`;
+    return;
+  }
+  let h = '<h2>Qui joue?</h2><div class="card"><div class="chips">';
+  act.forEach(p => {
+    const n = setupSel.indexOf(p.id);
+    h += `<div class="chip ${n>=0?'on':''}" onclick="toggleSel('${p.id}')">
+      ${n>=0?`<span class="n">${n+1}</span>`:`<span class="dot" style="background:${p.color}"></span>`}${esc(p.name)}</div>`;
+  });
+  h += `</div><p class="mute" style="margin:10px 2px 0">L'ordre de sélection = l'ordre de jeu. ${setupSel.length} joueur(s) sélectionné(s).</p></div>`;
+  h += `<h2>Fin de partie</h2><div class="card row"><div class="grow">La partie se termine quand un joueur atteint</div>
+    <input type="number" inputmode="numeric" style="width:90px;text-align:center" value="${setupLimit}" onchange="setupLimit=Math.max(1,parseInt(this.value)||100)"> pts</div>`;
+  h += `<button class="pri block" style="font-size:18px;padding:15px" ${setupSel.length<2?'disabled':''} onclick="startGame()">Commencer la partie</button>`;
+  if(setupSel.length<2) h += '<p class="mute" style="text-align:center">Choisissez au moins 2 joueurs</p>';
+  $('#main').innerHTML = h;
+}
+function toggleSel(id){
+  const i = setupSel.indexOf(id);
+  if(i >= 0) setupSel.splice(i,1); else setupSel.push(id);
+  render();
+}
+function startGame(){
+  if(setupSel.length < 2) return;
+  S.games.push({ id: uid(), startedAt: Date.now(), playerIds: [...setupSel], limit: setupLimit || S.settings.limit, rounds: [], finished: false });
+  save(); setupLimit = null; render();
+}
+function finishGame(){
+  const g = activeGame(); if(!g) return;
+  g.finished = true; g.endedAt = Date.now(); save();
+  setupSel = [...g.playerIds];  // prêt pour une revanche
+  toast('Partie enregistrée'); render();
+}
+function abandonGame(){
+  const g = activeGame(); if(!g) return;
+  const msg = g.rounds.length ? 'Abandonner cette partie? Elle ne sera pas gardée dans l\'historique.' : 'Annuler cette partie?';
+  if(!confirm(msg)) return;
+  S.games = S.games.filter(x => x !== g); setupSel = [...g.playerIds]; save(); render();
+}
+
+/* ----- Saisie d'une manche ----- */
+let entry = null;
+function openRound(idx){
+  const g = activeGame(); if(!g) return;
+  const editing = typeof idx === 'number';
+  const r = editing ? g.rounds[idx] : null;
+  entry = { idx: editing ? idx : null, closer: r ? r.closer : null, vals: {} };
+  g.playerIds.forEach(id => entry.vals[id] = r ? String(r.raw[id]) : '');
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet';
+  bg.onclick = e => { if(e.target === bg) closeRound(); };
+  bg.innerHTML = `<div class="sheet"><div class="row"><h3 class="grow">Manche ${editing?idx+1:g.rounds.length+1}${editing?' (modification)':''}</h3>
+    <button class="ghost" onclick="closeRound()">Annuler</button></div>
+    <p class="mute" style="margin:2px 0 8px">Entrez la somme des cartes de chaque joueur. ± pour un score négatif. 🏁 = celui qui a fermé la manche.</p>
+    <div id="entries"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      ${editing?`<button class="danger" onclick="deleteRound()">Supprimer</button>`:''}
+      <button class="pri grow" onclick="saveRound()">Enregistrer</button></div></div>`;
+  document.body.appendChild(bg);
+  drawEntries();
+  if(!editing){ const f = bg.querySelector('input'); if(f) setTimeout(() => f.focus(), 250); }
+}
+function drawEntries(){
+  const g = activeGame();
+  const raw = {}; let ok = true;
+  g.playerIds.forEach(id => { const v = parseInt(entry.vals[id], 10); if(isNaN(v)) ok = false; raw[id] = isNaN(v) ? 0 : v; });
+  const sc = computeScores(raw, entry.closer, S.settings.double);
+  $('#entries').innerHTML = g.playerIds.map(id => {
+    const p = P(id); const x2 = ok && sc[id] !== raw[id];
+    return `<div class="entry"><span class="dot" style="background:${p.color}"></span><span class="nm">${esc(p.name)}</span>
+      <button class="cl ${entry.closer===id?'on':''}" onclick="setCloser('${id}')">🏁</button>
+      <button class="pm" onclick="flipSign('${id}')">±</button>
+      <input type="text" inputmode="numeric" pattern="[0-9]*" data-id="${id}" value="${esc(entry.vals[id])}" oninput="valIn(this)" onkeydown="if(event.key==='Enter')nextField(this)">
+      <span class="prev ${x2?'x2':''}">${x2?'×2 → '+sc[id]:''}</span></div>`;
+  }).join('');
+}
+function valIn(el){
+  const v = el.value.replace(/[^0-9-]/g,'').replace(/(?!^)-/g,'');
+  el.value = v; entry.vals[el.dataset.id] = v; refreshPreview();
+}
+function refreshPreview(){
+  // met à jour l'aperçu sans redessiner les champs (garde le clavier ouvert)
+  const g = activeGame(); const raw = {}; let ok = true;
+  g.playerIds.forEach(id => { const v = parseInt(entry.vals[id],10); if(isNaN(v)) ok = false; raw[id] = isNaN(v)?0:v; });
+  const sc = computeScores(raw, entry.closer, S.settings.double);
+  document.querySelectorAll('#entries .entry').forEach((row, i) => {
+    const id = g.playerIds[i]; const x2 = ok && sc[id] !== raw[id];
+    const pv = row.querySelector('.prev'); pv.className = 'prev' + (x2?' x2':''); pv.textContent = x2 ? '×2 → ' + sc[id] : '';
+    row.querySelector('input').classList.remove('err');
+  });
+}
+function nextField(el){
+  const all = [...document.querySelectorAll('#entries input')]; const i = all.indexOf(el);
+  if(all[i+1]) all[i+1].focus(); else el.blur();
+}
+function flipSign(id){
+  const v = entry.vals[id] || '';
+  entry.vals[id] = v.startsWith('-') ? v.slice(1) : '-' + v;
+  const el = document.querySelector(`#entries input[data-id="${id}"]`);
+  el.value = entry.vals[id]; refreshPreview(); el.focus();
+}
+function setCloser(id){
+  entry.closer = entry.closer === id ? null : id;
+  drawEntries();
+}
+function closeRound(){ const s = $('#sheet'); if(s) s.remove(); entry = null; }
+function saveRound(){
+  const g = activeGame(); const raw = {}; let bad = false;
+  g.playerIds.forEach(id => {
+    const v = parseInt(entry.vals[id], 10);
+    if(isNaN(v)){ bad = true; document.querySelector(`#entries input[data-id="${id}"]`).classList.add('err'); }
+    raw[id] = v;
+  });
+  if(bad){ toast('Il manque des scores'); return; }
+  const strange = g.playerIds.filter(id => raw[id] < -24 || raw[id] > 144);
+  if(strange.length && !confirm('Un score semble hors limites (entre -24 et 144). Enregistrer quand même?')) return;
+  const r = { raw, closer: entry.closer, scores: computeScores(raw, entry.closer, S.settings.double), at: Date.now() };
+  if(entry.idx !== null) g.rounds[entry.idx] = r; else g.rounds.push(r);
+  save(); closeRound(); render();
+}
+function deleteRound(){
+  const g = activeGame();
+  if(!confirm('Supprimer cette manche?')) return;
+  g.rounds.splice(entry.idx, 1); save(); closeRound(); render();
+}
+
+/* ----- Onglet Joueurs ----- */
+function renderPlayers(){
+  const act = S.players.filter(p => !p.archived);
+  const arch = S.players.filter(p => p.archived);
+  let h = `<div class="card row"><input type="text" id="newName" placeholder="Nom du joueur" autocomplete="off" onkeydown="if(event.key==='Enter')addPlayer()">
+    <button class="pri" onclick="addPlayer()">Ajouter</button></div>`;
+  if(!act.length) h += '<div class="empty">Ajoutez les membres de la famille pour commencer.</div>';
+  else {
+    h += '<div class="card">';
+    act.forEach(p => {
+      const st = playerStats(p.id);
+      h += `<div class="score-row"><div class="big-dot" style="background:${p.color}" onclick="cycleColor('${p.id}')"></div>
+        <div class="grow"><div style="font-weight:700">${esc(p.name)}</div>
+        <div class="mute">${st.played} partie(s) · ${st.wins} victoire(s)${st.avg!==null?' · moy. '+st.avg:''}</div></div>
+        <button class="small" onclick="renamePlayer('${p.id}')">Renommer</button>
+        <button class="small" style="color:var(--bad)" onclick="removePlayer('${p.id}')">✕</button></div>`;
+    });
+    h += '</div><p class="mute" style="text-align:center;margin-top:-2px">Touchez la pastille pour changer la couleur</p>';
+  }
+  if(arch.length){
+    h += '<h2>Joueurs retirés</h2><div class="card">';
+    arch.forEach(p => h += `<div class="score-row"><span class="dot" style="background:${p.color}"></span><div class="grow mute" style="font-size:16px">${esc(p.name)}</div>
+      <button class="small" onclick="restorePlayer('${p.id}')">Remettre</button></div>`);
+    h += '</div>';
+  }
+  h += `<h2>Exporter</h2><div class="card">
+    <button class="block" onclick="exportPlayersCSV()">📊 Joueurs et statistiques (CSV / Excel)</button>
+    <button class="block" onclick="exportPlayersJSON()">👥 Liste des joueurs (pour un autre téléphone)</button>
+    <button class="block" onclick="importFile()">📥 Importer une liste de joueurs</button></div>`;
+  $('#main').innerHTML = h;
+}
+function addPlayer(){
+  const el = $('#newName'); const name = el.value.trim();
+  if(!name) return;
+  if(S.players.some(p => !p.archived && p.name.toLowerCase() === name.toLowerCase())){ toast('Ce nom existe déjà'); return; }
+  S.players.push({ id: uid(), name, color: nextColor(), createdAt: Date.now() });
+  save(); render(); setTimeout(() => $('#newName') && $('#newName').focus(), 50);
+}
+function renamePlayer(id){
+  const p = P(id); const n = prompt('Nouveau nom', p.name);
+  if(n && n.trim()){ p.name = n.trim(); save(); render(); }
+}
+function cycleColor(id){
+  const p = P(id); const i = COLORS.indexOf(p.color);
+  p.color = COLORS[(i + 1) % COLORS.length]; save(); render();
+}
+function removePlayer(id){
+  const p = P(id);
+  const g = activeGame();
+  if(g && g.playerIds.includes(id)){ toast(p.name + ' est dans la partie en cours'); return; }
+  const used = S.games.some(g => g.playerIds.includes(id));
+  if(used){
+    if(!confirm(`Retirer ${p.name} de la liste? Son historique est conservé.`)) return;
+    p.archived = true;
+  } else {
+    if(!confirm(`Supprimer ${p.name}?`)) return;
+    S.players = S.players.filter(x => x.id !== id);
+  }
+  setupSel = setupSel.filter(x => x !== id); save(); render();
+}
+function restorePlayer(id){ P(id).archived = false; save(); render(); }
+
+/* ----- Onglet Historique ----- */
+function renderHist(){
+  const fin = S.games.filter(g => g.finished).sort((a,b) => (b.endedAt||0) - (a.endedAt||0));
+  if(!fin.length){ $('#main').innerHTML = '<div class="empty"><div style="font-size:44px">📜</div>Aucune partie terminée pour l\'instant.</div>'; return; }
+  $('#sub').textContent = fin.length + ' partie(s)';
+  const ids = S.players.map(p => p.id).filter(id => playerStats(id).played > 0);
+  const rows = ids.map(id => ({ id, ...playerStats(id) })).sort((a,b) => b.wins - a.wins || (a.avg - b.avg));
+  let h = `<h2>Palmarès</h2><div class="card grid-wrap"><table class="stats"><thead><tr><th>Joueur</th><th>Parties</th><th>Vict.</th><th>Moy.</th><th>Meilleur</th></tr></thead><tbody>`;
+  rows.forEach(r => h += `<tr><td><span class="dot" style="display:inline-block;background:${P(r.id).color};width:9px;height:9px;margin-right:6px"></span>${esc(P(r.id).name)}</td>
+    <td>${r.played}</td><td>${r.wins}</td><td>${r.avg}</td><td>${r.best}</td></tr>`);
+  h += '</tbody></table></div><h2>Parties</h2>';
+  fin.forEach(g => {
+    const t = totals(g); const w = winners(g);
+    const order = [...g.playerIds].sort((a,b) => t[a] - t[b]);
+    h += `<div class="card"><div class="game-h" onclick="toggleHist('${g.id}')" style="cursor:pointer"><div>
+      <div style="font-weight:700">🏆 ${w.map(id => esc(P(id).name)).join(' et ')}</div>
+      <div class="mute">${fmtDT(g.endedAt || g.startedAt)} · ${g.rounds.length} manches</div></div><span class="mute">${openHist===g.id?'▲':'▼'}</span></div>
+      <div class="mute" style="margin-top:6px;font-size:14px">${order.map(id => esc(P(id).name) + ' ' + t[id]).join(' · ')}</div>`;
+    if(openHist === g.id){
+      h += `<div class="grid-wrap" style="margin-top:10px">${roundsTable(g, false)}</div>
+        <button class="danger block small" onclick="deleteGame('${g.id}')">Supprimer cette partie</button>`;
+    }
+    h += '</div>';
+  });
+  h += `<button class="block" onclick="exportHistCSV()">📊 Exporter l'historique (CSV / Excel)</button>`;
+  $('#main').innerHTML = h;
+}
+function toggleHist(id){ openHist = openHist === id ? null : id; render(); }
+function deleteGame(id){
+  if(!confirm('Supprimer cette partie de l\'historique?')) return;
+  S.games = S.games.filter(g => g.id !== id); save(); render();
+}
+
+/* ----- Onglet Réglages ----- */
+function renderSet(){
+  $('#main').innerHTML = `<h2>Règles</h2>
+  <div class="card row"><div class="grow">Limite de points par défaut</div>
+    <input type="number" inputmode="numeric" style="width:90px;text-align:center" value="${S.settings.limit}" onchange="S.settings.limit=Math.max(1,parseInt(this.value)||100);setupLimit=null;save()"></div>
+  <div class="card toggle"><div><div>Doubler le score de celui qui ferme</div>
+    <div class="mute">S'il n'a pas strictement le plus petit score de la manche (et que son score est positif)</div></div>
+    <label class="sw"><input type="checkbox" ${S.settings.double?'checked':''} onchange="S.settings.double=this.checked;save()"><span></span></label></div>
+  <h2>Sauvegarde</h2>
+  <div class="card">
+    <button class="block" onclick="exportBackup()">💾 Exporter une sauvegarde complète</button>
+    <button class="block" onclick="importFile()">📥 Importer une sauvegarde ou une liste de joueurs</button>
+    <p class="mute" style="margin:10px 2px 0">Les données restent sur ce téléphone seulement. Faites une sauvegarde de temps en temps (Fichiers, courriel, etc.).</p></div>
+  <h2>Installer sur l'iPhone</h2>
+  <div class="card mute" style="font-size:14px">Dans Safari : bouton Partager → « Sur l'écran d'accueil ». L'app s'ouvre alors en plein écran comme une vraie app.</div>
+  <button class="danger block" style="margin-top:20px" onclick="wipe()">Tout effacer</button>`;
+}
+function wipe(){
+  if(!confirm('Effacer TOUS les joueurs et l\'historique? Cette action est définitive.')) return;
+  if(!confirm('Vraiment sûr? Pensez à exporter une sauvegarde avant.')) return;
+  S = { players: [], games: [], settings: Object.assign({}, DEF_SETTINGS) }; setupSel = []; save(); render();
+}
+
+/* ---------- Export / import ---------- */
+function stamp(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+async function share(filename, text, mime){
+  const blob = new Blob([text], { type: mime });
+  try{
+    const file = new File([blob], filename, { type: mime });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      await navigator.share({ files: [file], title: filename }); return;
+    }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+const csvCell = v => { const s = v === null || v === undefined ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+function exportPlayersCSV(){
+  const rows = [['Joueur','Actif','Parties jouées','Victoires','% victoires','Moyenne finale','Meilleur score final','Meilleure manche','Manches jouées']];
+  S.players.forEach(p => { const s = playerStats(p.id);
+    rows.push([p.name, p.archived?'Non':'Oui', s.played, s.wins, s.played?Math.round(s.wins/s.played*100):'', s.avg ?? '', s.best ?? '', s.bestRound ?? '', s.rounds]); });
+  share(`Skyjo-joueurs-${stamp()}.csv`, csv(rows), 'text/csv');
+}
+function exportPlayersJSON(){
+  const data = { type: 'skyjo-joueurs', version: 1, exportedAt: new Date().toISOString(),
+    players: S.players.filter(p => !p.archived).map(p => ({ name: p.name, color: p.color })) };
+  share(`Skyjo-liste-joueurs-${stamp()}.json`, JSON.stringify(data, null, 2), 'application/json');
+}
+function exportHistCSV(){
+  const rows = [['Date','Partie','Joueur','Score final','Rang','Gagnant','Manches','Limite']];
+  S.games.filter(g => g.finished).sort((a,b) => a.startedAt - b.startedAt).forEach((g, gi) => {
+    const t = totals(g); const w = winners(g); const order = [...g.playerIds].sort((a,b) => t[a] - t[b]);
+    order.forEach(id => rows.push([fmtDate(g.endedAt || g.startedAt), gi+1, P(id).name, t[id], order.findIndex(x => t[x] === t[id]) + 1, w.includes(id)?'Oui':'', g.rounds.length, g.limit]));
+  });
+  share(`Skyjo-historique-${stamp()}.csv`, csv(rows), 'text/csv');
+}
+function exportBackup(){
+  share(`Skyjo-sauvegarde-${stamp()}.json`, JSON.stringify({ type: 'skyjo-sauvegarde', version: 1, exportedAt: new Date().toISOString(), data: S }), 'application/json');
+}
+function importFile(){ $('#fileIn').value = ''; $('#fileIn').click(); }
+$('#fileIn').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try{ d = JSON.parse(rd.result); }catch(err){ toast('Fichier illisible'); return; }
+    if(d.type === 'skyjo-sauvegarde' && d.data && Array.isArray(d.data.players)){
+      if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde?')) return;
+      S = d.data; S.games = S.games || []; S.settings = Object.assign({}, DEF_SETTINGS, S.settings || {});
+      save(); toast('Sauvegarde restaurée'); render();
+    } else if(d.type === 'skyjo-joueurs' && Array.isArray(d.players)){
+      let n = 0;
+      d.players.forEach(x => {
+        if(!x || !x.name) return;
+        const ex = S.players.find(p => p.name.toLowerCase() === String(x.name).toLowerCase());
+        if(ex){ if(ex.archived){ ex.archived = false; n++; } return; }
+        S.players.push({ id: uid(), name: String(x.name).slice(0,40), color: COLORS.includes(x.color) ? x.color : nextColor(), createdAt: Date.now() }); n++;
+      });
+      save(); toast(n + ' joueur(s) ajouté(s)'); render();
+    } else toast('Ce fichier ne vient pas de cette app');
+  };
+  rd.readAsText(f);
+});
+
+/* ---------- Icône ---------- */
+(function makeIcon(){
+  const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+  x.fillStyle = '#14213d'; x.fillRect(0,0,180,180);
+  const card = (cx, cy, rot, col, num) => {
+    x.save(); x.translate(cx, cy); x.rotate(rot);
+    x.fillStyle = col; x.beginPath(); x.roundRect ? x.roundRect(-34,-48,68,96,10) : x.rect(-34,-48,68,96); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.ellipse(0,0,24,34,0,0,Math.PI*2); x.fill();
+    x.fillStyle = '#14213d'; x.font = 'bold 34px -apple-system,Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(num,0,2);
+    x.restore();
+  };
+  card(62, 92, -0.22, '#4fc3f7', '-2'); card(90, 88, 0, '#43d17a', '0'); card(118, 92, 0.22, '#ff6b6b', '12');
+  const url = c.toDataURL('image/png');
+  $('#appleIcon').href = url; $('#favIcon').href = url;
+})();
+
+render();
+</script>
+</body>
+</html>
